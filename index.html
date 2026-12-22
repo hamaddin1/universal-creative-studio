@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Universal Creative Super Studio</title>
+<meta name="description" content="35 creative departments, one studio: design, preview, save and export in your browser.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src https: http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%236d5cff'/%3E%3Ctext x='50' y='68' font-size='56' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3EU%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to studio</a>
+<header>
+  <div class="brand"><span class="mark" aria-hidden="true">U</span><div><strong>Universal Creative Super Studio</strong><small>35 departments · browser-local · no fake results</small></div></div>
+  <div class="head-actions">
+    <label class="profile">Profile <input id="profileName" placeholder="Your name" autocomplete="name"></label>
+    <button id="backupBtn" type="button">Backup</button>
+    <label class="file-btn">Restore<input id="restoreFile" type="file" accept="application/json" hidden></label>
+  </div>
+</header>
+<nav aria-label="Studio views">
+  <button data-view="departments" class="active" type="button">Departments</button>
+  <button data-view="workspace" type="button">Workspace</button>
+  <button data-view="projects" type="button">Projects <span id="projCount"></span></button>
+  <button data-view="assets" type="button">Asset Library</button>
+  <button data-view="account" type="button">Account &amp; Cloud</button>
+  <button data-view="help" type="button">Help &amp; APIs</button>
+</nav>
+<main id="main">
+  <section id="view-departments">
+    <div class="toolbar">
+      <input id="deptSearch" type="search" placeholder="Search departments, tools, templates…" aria-label="Search departments">
+      <div id="groupFilters" role="group" aria-label="Filter by group"></div>
+    </div>
+    <p id="deptCount" class="muted" role="status"></p>
+    <div id="deptGrid" class="grid"></div>
+  </section>
+
+  <section id="view-workspace" hidden>
+    <h2 id="wsTitle">Workspace</h2>
+    <p id="wsTutorial" class="muted"></p>
+    <p id="deptNotice" class="notice" role="note"></p>
+    <div class="ws-layout">
+      <div class="panel">
+        <h3>Template</h3><div id="templateList" class="chips"></div>
+        <h3>Department tools</h3><ul id="toolList" class="tools"></ul>
+        <h3>Design brief</h3>
+        <label>Project name<input id="fName"></label>
+        <label>Title<input id="fTitle"></label>
+        <label>Subtitle<input id="fSubtitle"></label>
+        <div id="deptFields"></div>
+        <label>Folder<input id="fFolder" placeholder="e.g. Client A"></label>
+        <label>Font<select id="fFont"></select></label>
+        <label>Mood<select id="fMood"></select></label>
+        <div class="row">
+          <button id="paletteBtn" type="button">New palette</button>
+          <button id="variationBtn" type="button">Variation</button>
+          <button id="undoBtn" type="button">Undo</button>
+          <button id="redoBtn" type="button">Redo</button>
+        </div>
+        <div id="paletteRow" class="palette" aria-label="Colour palette"></div>
+        <h3>Text-to-design (local assistant)</h3>
+        <label>Describe it<input id="promptInput" placeholder="e.g. luxury gold coffee brand, split layout"></label>
+        <button id="promptBtn" type="button">Apply description</button>
+        <h3>Image-to-design</h3>
+        <label class="file-btn">Upload image for colours<input id="imageFile" type="file" accept="image/*" hidden></label>
+        <p class="muted">Colours are extracted from your image on this device. Nothing is uploaded.</p>
+        <h3>Assistant suggestions</h3>
+        <ul id="suggestions" class="tools"></ul>
+        <div class="row">
+          <button id="saveBtn" class="primary" type="button">Save project</button>
+          <button id="brandBtn" type="button">Set as brand palette</button>
+        </div>
+        <p id="saveStatus" role="status" class="muted"></p>
+      </div>
+      <div class="panel preview-panel">
+        <h3>Preview</h3>
+        <canvas id="preview" width="1200" height="800" role="img" aria-label="Design preview canvas"></canvas>
+        <div id="qualityBox" class="quality" role="status"></div>
+        <h3>Export center</h3>
+        <div class="row wrap" id="exportRow">
+          <button data-export="png" type="button">PNG</button>
+          <button data-export="jpg" type="button">JPG</button>
+          <button data-export="webp" type="button">WebP</button>
+          <button data-export="svg" type="button">SVG</button>
+          <button data-export="pdf" type="button">PDF</button>
+          <button data-export="html" type="button">HTML</button>
+          <button data-export="json" type="button">Project JSON</button>
+        </div>
+        <p class="muted">PNG/JPG/WebP/SVG/PDF/HTML/JSON yahan; GIF aur 3D GLB/OBJ Phase 2 editor panel mein asal export hote hain. MP4 render backend/ffmpeg mangta hai.</p>
+        <h3>Insert asset shape</h3>
+        <div id="quickAssets" class="chips"></div>
+      </div>
+    </div>
+    <div class="panel editor-panel" id="editorPanel">
+      <h3 id="edTitle">Phase 2 specialized editor</h3>
+      <p id="edControlsNote" class="muted"></p>
+      <div class="row wrap" id="edBoards" aria-label="Boards"></div>
+      <div class="row wrap">
+        <button id="edAddBoard" type="button">+ Board</button>
+        <button id="edDupBoard" type="button">Duplicate board</button>
+        <button id="edDelBoard" type="button">Delete board</button>
+      </div>
+      <h4>Element palette</h4>
+      <div class="row wrap" id="edPalette"></div>
+      <div id="edModeBar" class="row wrap"></div>
+      <canvas id="edCanvas" width="1200" height="800" role="img" aria-label="Specialized editor canvas. Drag elements to move, bottom-right corner to resize, Shift-click for multi-select."></canvas>
+      <div class="row wrap" aria-label="Editor toolbar">
+        <button id="edUndo" type="button">Undo</button><button id="edRedo" type="button">Redo</button>
+        <button id="edCopy" type="button">Copy</button><button id="edPaste" type="button">Paste</button>
+        <button id="edDuplicate" type="button">Duplicate</button><button id="edDelete" type="button">Delete</button>
+        <button id="edGroup" type="button">Group</button><button id="edUngroup" type="button">Ungroup</button>
+        <button id="edFront" type="button">To front</button><button id="edBack" type="button">To back</button>
+      </div>
+      <div class="row wrap" aria-label="Alignment">
+        <button data-align="left" type="button">Align left</button><button data-align="centerX" type="button">Center X</button>
+        <button data-align="right" type="button">Align right</button><button data-align="top" type="button">Align top</button>
+        <button data-align="centerY" type="button">Center Y</button><button data-align="bottom" type="button">Align bottom</button>
+        <button data-align="canvasCenter" type="button">Canvas center</button><button id="edDistX" type="button">Distribute X</button>
+      </div>
+      <div class="row wrap">
+        <label><input type="checkbox" id="edGrid" checked style="width:auto"> Grid</label>
+        <label><input type="checkbox" id="edGuides" checked style="width:auto"> Guides</label>
+        <label><input type="checkbox" id="edSnap" checked style="width:auto"> Snap</label>
+        <label>Grid size <input type="number" id="edGridSize" value="20" min="2" max="200" style="width:90px;display:inline"></label>
+      </div>
+      <div class="ed-columns">
+        <div><h4>Layers</h4><ul id="edLayers" class="layers"></ul></div>
+        <div id="edProps"></div>
+      </div>
+      <div id="edTimeline" hidden></div>
+      <div class="row wrap">
+        <button id="edExportGif" type="button">Export GIF</button>
+        <button id="edExportGlb" type="button">Export GLB (3D)</button>
+        <button id="edExportObj" type="button">Export OBJ (3D)</button>
+        <button id="edSaveRevision" type="button">Save revision</button>
+      </div>
+      <p class="muted">Shortcuts: Ctrl/Cmd+Z/Y undo/redo · C/V copy/paste · D duplicate · S save · Delete · Arrow keys move (Shift = 10px).</p>
+      <div id="edRevisions"></div>
+      <p id="edStatus" role="status" class="muted"></p>
+      <h4>AI (backend-ready, no fake results)</h4>
+      <label>Backend endpoint (your server, key wahan rehti hai)<input id="aiEndpoint" placeholder="https://your-server.example or http://localhost:8787"></label>
+      <div class="row wrap">
+        <select id="aiKind" aria-label="AI kind" style="width:auto">
+          <option value="text-to-image">Text-to-image</option><option value="image-to-image">Image-to-image</option>
+          <option value="design">Design generation</option><option value="assistant">AI assistant</option><option value="variations">Variations</option>
+        </select>
+        <label>Variations <input id="aiVariations" type="number" min="1" max="8" value="1" style="width:70px;display:inline"></label>
+      </div>
+      <label>Prompt<input id="aiPrompt" placeholder="Describe the design…"></label>
+      <div class="row"><button id="aiCheck" type="button">Check configuration</button>
+      <button id="aiSend" type="button">Send to backend</button></div>
+      <p id="aiStatus" role="status" class="muted">AI endpoint set nahi — backend/ folder mein server skeleton hai. API key kabhi browser mein mat rakho.</p>
+    </div>
+  </section>
+
+  <section id="view-projects" hidden>
+    <div class="toolbar"><input id="projSearch" type="search" placeholder="Search projects or folders…" aria-label="Search projects"></div>
+    <div id="projectList" class="grid"></div>
+    <p id="noProjects" class="muted">No projects yet. Open a department and save your first design.</p>
+  </section>
+
+  <section id="view-assets" hidden>
+    <div class="toolbar">
+      <input id="assetSearch" type="search" placeholder="Search assets…" aria-label="Search assets">
+      <select id="assetKind" aria-label="Asset kind"><option>All</option><option>Icons</option><option>Backgrounds</option><option>Fonts</option><option>Textures</option><option>Favorites</option><option>Uploads</option></select>
+      <label class="file-btn">Upload asset<input id="assetUpload" type="file" accept="image/*" hidden></label>
+    </div>
+    <div id="assetGrid" class="grid assets"></div>
+  </section>
+
+  <section id="view-account" hidden>
+    <h2>Account, cloud sync &amp; teams (Phase 4)</h2>
+    <p id="cloudHealth" class="muted" role="status">Backend: checking…</p>
+    <p id="cloudStatus" class="notice" role="status"></p>
+    <div class="panel"><h3>Backend endpoint</h3>
+      <label>Server URL (blank = same origin)<input id="cloudEndpoint" placeholder="http://localhost:8787"></label></div>
+    <div class="panel"><h3>Account</h3><div id="cloudAuth"></div></div>
+    <div class="panel"><h3>Cloud projects &amp; sync</h3>
+      <p id="syncStatus" class="muted" role="status">Sync: not started</p>
+      <div class="row wrap">
+        <button type="button" id="cloudSaveCurrent">Save current project to cloud</button>
+        <button type="button" id="syncNowBtn">Sync now</button>
+        <button type="button" id="syncPullBtn">Pull latest</button>
+      </div>
+      <label>Save into team (optional)<select id="cloudSaveTeam"><option value="">My projects only</option></select></label>
+      <div id="syncQueueBox"></div>
+      <div id="syncConflictBox"></div>
+      <div id="cloudProjects"></div></div>
+    <div class="panel"><h3>Teams</h3>
+      <label>New team name<input id="cloudTeamName"></label>
+      <button type="button" id="cloudCreateTeam">Create team</button>
+      <label>Accept invite token<input id="cloudInviteToken" autocomplete="off"></label>
+      <button type="button" id="cloudAcceptInvite">Accept invite</button>
+      <div id="cloudTeams"></div></div>
+    <div class="panel"><h3>Settings &amp; activity</h3>
+      <label><input type="checkbox" id="setAutoSync" checked style="width:auto"> Auto-sync when back online</label>
+      <button type="button" id="cloudSaveSettings">Save settings to cloud</button>
+      <button type="button" id="cloudRevokeSessions">Sign out other devices</button>
+      <div id="cloudActivity"></div></div>
+  </section>
+
+  <section id="view-help" hidden>
+    <h2>Help, honesty &amp; API configuration</h2>
+    <div class="panel">
+      <h3>What really works now (Phase 1 + 2)</h3>
+      <ul>
+        <li>35 departments, each with its own templates, tools, brief fields and tutorial.</li>
+        <li>Canvas design preview with palettes, variations, undo/redo, quality + brand checks.</li>
+        <li>Projects saved on this device (localStorage): save, duplicate, rename, delete, folders, revision snapshots, backup/restore JSON.</li>
+        <li>Exports that work: PNG, JPG, WebP, SVG, PDF, HTML, project JSON.</li>
+        <li>Image-to-design extracts real colours from your uploaded image locally.</li>
+        <li>Text-to-design is a local rule-based assistant — it does not call an AI model.</li>
+        <li>Phase 2: specialized editors per department (pages/screens/boards/timeline/floor-plan/CAD/3D viewport), layers, group, copy/paste, alignment, guides/grid/snap, resize/crop, shortcuts, autosave, revision history.</li>
+        <li>Phase 2 exports: animated GIF, 3D GLB and OBJ are real generated files. MP4 needs a backend render engine.</li>
+      </ul>
+      <h3>Needs configuration / later phases</h3>
+      <ul>
+        <li><strong>AI image generation &amp; AI assistant:</strong> needs an API key + backend proxy (never put keys in browser code). Architecture: browser → your server → provider. No fake generated images are shown.</li>
+        <li><strong>Accounts, teams, client approval, database:</strong> needs a backend (auth + database + permissions). Phase 1 profile is local-only, not secure authentication.</li>
+        <li><strong>Video MP4:</strong> needs a backend render engine (ffmpeg). GIF/GLB/OBJ now export locally for real.</li>
+        <li><strong>Backend:</strong> backend/ mein server skeleton + schema hai (auth/AI proxy design). Production accounts/database abhi claim nahi — deploy + test ke baad.</li>
+        <li><strong>Stock assets:</strong> built-in assets only; licensed stock needs a provider API.</li>
+      </ul>
+      <h3>Quick tutorial</h3>
+      <ol><li>Pick a department.</li><li>Choose a template, fill the brief.</li><li>Try palette / variation / description.</li><li>Check quality score, save, then export.</li></ol>
+    </div>
+  </section>
+</main>
+<footer><small>Phase 4 · Local data stays in your browser; cloud sync only via your own backend · Sponsor/AI claims: none — everything labelled honestly.</small></footer>
+<script src="data.js"></script>
+<script src="core.js"></script>
+<script src="engine.js"></script>
+<script src="editor.js"></script>
+<script src="app.js"></script>
+<script src="cloud.js"></script>
+</body>
+</html>
